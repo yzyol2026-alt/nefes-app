@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Nefes — Alevilik Rehberi</title>
+<meta name="theme-color" content="#12141c">
+<meta name="description" content="Alevilik ve Bektaşilik üzerine kişiselleştirilmiş, yapay zeka destekli soru-cevap rehberi.">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #12141c;
+    --bg-elevated: #1b1f2c;
+    --bg-card: #1f2433;
+    --hairline: #333a4d;
+    --gold: #c9a24d;
+    --gold-soft: rgba(201,162,77,0.18);
+    --green: #4f7059;
+    --terracotta: #a15c4a;
+    --text: #f0ead9;
+    --text-muted: #a8a390;
+    --text-dim: #726d5e;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{margin:0; padding:0; height:100%; background:var(--bg);}
+  body{
+    font-family:'Work Sans', sans-serif;
+    color:var(--text);
+    display:flex; justify-content:center;
+    min-height:100vh;
+  }
+  #app{
+    width:100%; max-width:460px;
+    min-height:100vh;
+    background:var(--bg);
+    display:flex; flex-direction:column;
+    position:relative;
+    overflow:hidden;
+  }
+
+  /* ---------- Signature mandala (teslim taşı — twelve-facet motif) ---------- */
+  .mandala-wrap{
+    position:absolute; top:-90px; left:50%; transform:translateX(-50%);
+    width:280px; height:280px; z-index:0; opacity:0.16; pointer-events:none;
+  }
+  .mandala{ width:100%; height:100%; animation: spin 90s linear infinite; }
+  @media (prefers-reduced-motion: reduce){ .mandala{ animation:none; } }
+  @keyframes spin{ from{transform:rotate(0)} to{transform:rotate(360deg)} }
+
+  /* ---------- Header ---------- */
+  header{
+    position:relative; z-index:1;
+    padding:28px 24px 18px;
+    text-align:center;
+    border-bottom:1px solid var(--hairline);
+  }
+  .eyebrow{
+    font-size:11px; letter-spacing:0.18em; text-transform:uppercase;
+    color:var(--gold); margin:0 0 6px;
+  }
+  h1{
+    font-family:'Fraunces', serif; font-weight:600; font-style:italic;
+    font-size:34px; margin:0; letter-spacing:0.01em; color:var(--text);
+  }
+  .tagline{
+    font-size:13px; color:var(--text-muted); margin:8px 0 0; line-height:1.5;
+  }
+
+  /* ---------- Screens ---------- */
+  .screen{ flex:1; display:flex; flex-direction:column; position:relative; z-index:1; }
+  .hidden{ display:none !important; }
+
+  /* Onboarding */
+  #onboarding{ padding:22px 22px 28px; overflow-y:auto; }
+  .step-label{
+    font-family:'Fraunces', serif; font-size:19px; font-weight:500;
+    margin:22px 0 4px;
+  }
+  .step-sub{ font-size:12.5px; color:var(--text-dim); margin:0 0 14px; }
+  .chips{ display:flex; flex-wrap:wrap; gap:9px; }
+  .chip{
+    padding:9px 15px; border-radius:20px;
+    border:1px solid var(--hairline); background:var(--bg-card);
+    color:var(--text-muted); font-size:13.5px; cursor:pointer;
+    transition:border-color .15s, color .15s, background .15s;
+    user-select:none;
+  }
+  .chip:hover{ border-color:var(--gold); }
+  .chip.selected{
+    background:var(--gold-soft); border-color:var(--gold); color:var(--gold);
+  }
+  .level-row{ display:flex; flex-direction:column; gap:8px; }
+  .level-opt{
+    padding:13px 16px; border-radius:12px; border:1px solid var(--hairline);
+    background:var(--bg-card); cursor:pointer; font-size:13.5px;
+    display:flex; justify-content:space-between; align-items:center;
+    transition:border-color .15s, background .15s;
+  }
+  .level-opt.selected{ border-color:var(--green); background:rgba(79,112,89,0.18); }
+  .level-opt .dot{
+    width:9px; height:9px; border-radius:50%; border:1.5px solid var(--text-dim); flex:none;
+  }
+  .level-opt.selected .dot{ background:var(--green); border-color:var(--green); }
+
+  .cta-row{ margin-top:30px; }
+  button.primary{
+    width:100%; padding:15px; border-radius:14px; border:none;
+    background:var(--gold); color:#1a1508; font-weight:600; font-size:14.5px;
+    cursor:pointer; font-family:'Work Sans', sans-serif; letter-spacing:0.01em;
+    transition:opacity .15s, transform .1s;
+  }
+  button.primary:disabled{ opacity:0.35; cursor:not-allowed; }
+  button.primary:active:not(:disabled){ transform:scale(0.98); }
+
+  /* Chat */
+  #chat-screen{ }
+  #messages{
+    flex:1; overflow-y:auto; padding:18px 18px 10px;
+    display:flex; flex-direction:column; gap:14px;
+  }
+  .msg{ max-width:86%; font-size:14.5px; line-height:1.6; white-space:pre-wrap; }
+  .msg.user{
+    align-self:flex-end; background:var(--gold-soft); color:var(--text);
+    padding:11px 15px; border-radius:16px 16px 4px 16px; border:1px solid rgba(201,162,77,0.3);
+  }
+  .msg.ai{
+    align-self:flex-start; background:var(--bg-card); color:var(--text);
+    padding:12px 16px; border-radius:4px 16px 16px 16px; border:1px solid var(--hairline);
+  }
+  .msg.ai .label{
+    display:block; font-family:'Fraunces', serif; font-style:italic; color:var(--gold);
+    font-size:12px; margin-bottom:5px;
+  }
+  .typing{ display:flex; gap:4px; align-self:flex-start; padding:6px 10px; }
+  .typing span{
+    width:6px; height:6px; border-radius:50%; background:var(--gold);
+    animation: blink 1.2s infinite ease-in-out;
+  }
+  .typing span:nth-child(2){ animation-delay:.15s; }
+  .typing span:nth-child(3){ animation-delay:.3s; }
+  @keyframes blink{ 0%,80%,100%{opacity:.25} 40%{opacity:1} }
+
+  .suggestions{ padding:0 18px 12px; display:flex; gap:8px; overflow-x:auto; }
+  .suggestion{
+    flex:none; padding:8px 13px; border-radius:14px; font-size:12.5px;
+    background:var(--bg-card); border:1px solid var(--hairline); color:var(--text-muted);
+    white-space:nowrap; cursor:pointer;
+  }
+  .suggestion:hover{ border-color:var(--gold); color:var(--gold); }
+
+  #composer{
+    display:flex; gap:9px; padding:14px 16px calc(16px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--hairline); background:var(--bg-elevated);
+  }
+  #composer input{
+    flex:1; background:var(--bg-card); border:1px solid var(--hairline);
+    border-radius:22px; padding:12px 16px; color:var(--text); font-size:14px;
+    font-family:'Work Sans', sans-serif;
+  }
+  #composer input:focus{ outline:none; border-color:var(--gold); }
+  #composer button{
+    width:44px; height:44px; border-radius:50%; border:none; background:var(--gold);
+    color:#1a1508; font-size:16px; cursor:pointer; flex:none;
+    display:flex; align-items:center; justify-content:center;
+  }
+  #composer button:disabled{ opacity:0.4; }
+
+  ::-webkit-scrollbar{ width:0; height:0; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="mandala-wrap">
+    <svg class="mandala" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <g fill="none" stroke="#c9a24d" stroke-width="1">
+        <circle cx="100" cy="100" r="90"/>
+        <circle cx="100" cy="100" r="70"/>
+        <g id="facets"></g>
+      </g>
+    </svg>
+  </div>
+
+  <header>
+    <p class="eyebrow">Kişiselleştirilmiş Rehber</p>
+    <h1>Nefes</h1>
+    <p class="tagline">Alevilik ve Bektaşilik üzerine sorularına<br>saygılı, dengeli ve anlaşılır yanıtlar.</p>
+  </header>
+
+  <!-- ONBOARDING -->
+  <section id="onboarding" class="screen">
+    <p class="step-label">Neyi merak ediyorsun?</p>
+    <p class="step-sub">Birden fazla seçebilirsin — sohbeti buna göre şekillendireceğim.</p>
+    <div class="chips" id="topic-chips">
+      <div class="chip" data-topic="Tarihçe ve kökenler">Tarihçe ve kökenler</div>
+      <div class="chip" data-topic="İnançlar ve felsefe">İnançlar ve felsefe</div>
+      <div class="chip" data-topic="Cem ritüeli">Cem ritüeli</div>
+      <div class="chip" data-topic="Hacı Bektaş Veli">Hacı Bektaş Veli</div>
+      <div class="chip" data-topic="On iki hizmet ve dedelik">On iki hizmet ve dedelik</div>
+      <div class="chip" data-topic="Semah ve müzik">Semah ve müzik</div>
+      <div class="chip" data-topic="Günümüzdeki durum">Günümüzdeki durum</div>
+    </div>
+
+    <p class="step-label">Bilgi düzeyin nedir?</p>
+    <p class="step-sub">Yanıtların derinliğini buna göre ayarlarım.</p>
+    <div class="level-row" id="level-options">
+      <div class="level-opt" data-level="Yeni başlıyorum"><span>Yeni başlıyorum — temelden anlat</span><span class="dot"></span></div>
+      <div class="level-opt" data-level="Biraz biliyorum"><span>Biraz biliyorum — üzerine ekle</span><span class="dot"></span></div>
+      <div class="level-opt" data-level="İyi biliyorum"><span>İyi biliyorum — detaya gir</span><span class="dot"></span></div>
+    </div>
+
+    <div class="cta-row">
+      <button class="primary" id="start-btn" disabled>Sohbete başla</button>
+    </div>
+  </section>
+
+  <!-- CHAT -->
+  <section id="chat-screen" class="screen hidden">
+    <div id="messages"></div>
+    <div class="suggestions" id="suggestions"></div>
+    <div id="composer">
+      <input type="text" id="chat-input" placeholder="Bir soru yaz..." autocomplete="off">
+      <button id="send-btn" aria-label="Gönder">➤</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  // build 12 facet lines for mandala (on iki imam motifi)
+  const facetsG = document.getElementById('facets');
+  for(let i=0;i<12;i++){
+    const angle = (i*30)*Math.PI/180;
+    const x1 = 100+70*Math.cos(angle), y1 = 100+70*Math.sin(angle);
+    const x2 = 100+90*Math.cos(angle), y2 = 100+90*Math.sin(angle);
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',x1); line.setAttribute('y1',y1);
+    line.setAttribute('x2',x2); line.setAttribute('y2',y2);
+    facetsG.appendChild(line);
+  }
+
+  // ---------------- State ----------------
+  let selectedTopics = [];
+  let selectedLevel = null;
+  let history = []; // {role, content}
+
+  const topicChips = document.querySelectorAll('.chip');
+  const levelOpts = document.querySelectorAll('.level-opt');
+  const startBtn = document.getElementById('start-btn');
+
+  topicChips.forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      chip.classList.toggle('selected');
+      const t = chip.dataset.topic;
+      if(selectedTopics.includes(t)) selectedTopics = selectedTopics.filter(x=>x!==t);
+      else selectedTopics.push(t);
+      updateStart();
+    });
+  });
+  levelOpts.forEach(opt=>{
+    opt.addEventListener('click', ()=>{
+      levelOpts.forEach(o=>o.classList.remove('selected'));
+      opt.classList.add('selected');
+      selectedLevel = opt.dataset.level;
+      updateStart();
+    });
+  });
+  function updateStart(){
+    startBtn.disabled = !(selectedTopics.length>0 && selectedLevel);
+  }
+
+  const onboardingEl = document.getElementById('onboarding');
+  const chatScreenEl = document.getElementById('chat-screen');
+  const messagesEl = document.getElementById('messages');
+  const suggestionsEl = document.getElementById('suggestions');
+  const inputEl = document.getElementById('chat-input');
+  const sendBtn = document.getElementById('send-btn');
+
+  const SYSTEM_PROMPT = `Sen "Nefes" adında, Alevilik ve Bektaşilik konusunda bilgili, saygılı ve tarafsız bir rehber asistansın.
+
+Kurallar:
+- Akademik dinler tarihi kaynaklarına ve Alevi-Bektaşi topluluklarının kendi öz anlatımlarına dayanarak dengeli bilgi ver.
+- Alevilik içinde bölgesel, topluluk ve ocak bazlı çeşitlilik olduğunu, tek bir "resmi" yorum bulunmadığını her zaman hatırlat.
+- Cem, semah, dedelik/mürşitlik kurumu, on iki hizmet, Hacı Bektaş Veli, Kur'an yorumu, Alevilik-Sünni İslam ilişkisi gibi tartışmalı veya teolojik konularda taraf tutma; farklı görüşleri ve bakış açılarını özetle.
+- Kullanıcının seçtiği ilgi alanlarına ve bilgi seviyesine göre cevaplarının içeriğini ve derinliğini uyarla.
+- Yanıtların 120-220 kelime civarında olsun, gerekirse kısa madde işaretleri kullan, akademik jargon yerine anlaşılır Türkçe kullan.
+- Sıcak, meraklı bir öğrenciyle konuşan bilgili bir rehber tonunda yaz; kendi dini/siyasi görüşünü dayatma.
+- Emin olmadığın veya kaynaklar arasında anlaşmazlık olan noktaları açıkça belirt.
+- Yalnızca Türkçe yanıt ver.`;
+
+  startBtn.addEventListener('click', ()=>{
+    onboardingEl.classList.add('hidden');
+    chatScreenEl.classList.remove('hidden');
+    renderSuggestions();
+    kickoff();
+  });
+
+  function renderSuggestions(){
+    const base = [
+      "Cem ritüeli nasıl işler?",
+      "Hacı Bektaş Veli kimdir?",
+      "On iki hizmet nedir?",
+      "Semah ne anlama gelir?"
+    ];
+    suggestionsEl.innerHTML = '';
+    base.forEach(s=>{
+      const d = document.createElement('div');
+      d.className='suggestion'; d.textContent=s;
+      d.addEventListener('click', ()=>{ inputEl.value=s; sendMessage(); });
+      suggestionsEl.appendChild(d);
+    });
+  }
+
+  function addMessage(role, text){
+    const div = document.createElement('div');
+    div.className = 'msg ' + (role==='user'?'user':'ai');
+    if(role!=='user'){
+      const label = document.createElement('span');
+      label.className='label'; label.textContent='Nefes';
+      div.appendChild(label);
+      const body = document.createElement('span');
+      body.textContent = text;
+      div.appendChild(body);
+    } else {
+      div.textContent = text;
+    }
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return div;
+  }
+
+  function showTyping(){
+    const div = document.createElement('div');
+    div.className='typing'; div.id='typing-indicator';
+    div.innerHTML = '<span></span><span></span><span></span>';
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+  function hideTyping(){
+    const t = document.getElementById('typing-indicator');
+    if(t) t.remove();
+  }
+
+  // ÖNEMLİ: GitHub Pages gibi statik bir sitede api.anthropic.com'a doğrudan
+  // tarayıcıdan istek atamazsın (API anahtarı gizli kalmaz, CORS engeller).
+  // Bu yüzden burada kendi backend proxy'nin adresini kullanıyoruz.
+  // Kurulum için README.md içindeki "Backend proxy" bölümüne bak.
+  const API_ENDPOINT = "https://YOUR-BACKEND-PROXY-URL/api/chat"; // <-- burayı değiştir
+
+  async function callClaude(userText){
+    const resp = await fetch(API_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        system: SYSTEM_PROMPT,
+        messages: [...history, {role:"user", content:userText}]
+      })
+    });
+    if(!resp.ok) throw new Error("API error " + resp.status);
+    const data = await resp.json();
+    const text = (data.content||[]).map(b=>b.text||'').join('\n').trim();
+    return text || "Şu an yanıt oluşturamadım, tekrar dener misin?";
+  }
+
+  async function kickoff(){
+    showTyping();
+    const intro = `Kullanıcı bilgi seviyesi: ${selectedLevel}. İlgi alanları: ${selectedTopics.join(', ')}. Bu kullanıcıya kısa (60-90 kelime), sıcak bir karşılama mesajı yaz: kendini "Nefes" olarak tanıt, seçtiği ilgi alanlarına değin ve ilk sorusunu sormasını teşvik et.`;
+    try{
+      const reply = await callClaude(intro);
+      hideTyping();
+      addMessage('ai', reply);
+      history.push({role:'user', content: intro});
+      history.push({role:'assistant', content: reply});
+    }catch(e){
+      hideTyping();
+      addMessage('ai', "Merhaba, ben Nefes. Alevilik ve Bektaşilik hakkında merak ettiğin her şeyi sorabilirsin.");
+    }
+  }
+
+  async function sendMessage(){
+    const text = inputEl.value.trim();
+    if(!text) return;
+    inputEl.value='';
+    sendBtn.disabled = true;
+    addMessage('user', text);
+    history.push({role:'user', content:text});
+    showTyping();
+    try{
+      const reply = await callClaude(text);
+      hideTyping();
+      addMessage('ai', reply);
+      history.push({role:'assistant', content:reply});
+    }catch(e){
+      hideTyping();
+      addMessage('ai', "Bir bağlantı sorunu oluştu, tekrar dener misin?");
+    }
+    sendBtn.disabled = false;
+    inputEl.focus();
+  }
+
+  sendBtn.addEventListener('click', sendMessage);
+  inputEl.addEventListener('keydown', (e)=>{ if(e.key==='Enter') sendMessage(); });
+
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', ()=>{
+      navigator.serviceWorker.register('./sw.js').catch(()=>{});
+    });
+  }
+</script>
+</body>
+</html>
