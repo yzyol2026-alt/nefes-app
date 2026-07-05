@@ -349,7 +349,7 @@ Kurallar:
   // tarayıcıdan istek atamazsın (API anahtarı gizli kalmaz, CORS engeller).
   // Bu yüzden burada kendi backend proxy'nin adresini kullanıyoruz.
   // Kurulum için README.md içindeki "Backend proxy" bölümüne bak.
-  const API_ENDPOINT = "https://YOUR-BACKEND-PROXY-URL/api/chat"; // <-- burayı değiştir
+  const API_ENDPOINT = "https://nefes-proxy.yzyol2026.workers.dev"; // <-- burayı değiştir
 
   async function callClaude(userText){
     const resp = await fetch(API_ENDPOINT, {
